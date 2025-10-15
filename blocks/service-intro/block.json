@@ -1,0 +1,14 @@
+{
+  "apiVersion": 2,
+  "name": "atys/service-intro",
+  "title": "Service Intro",
+  "category": "theme",
+  "icon": "editor-paragraph",
+  "description": "Intro description using the excerpt or a trimmed summary.",
+  "textdomain": "at-your-service",
+  "editorScript": "file:./index.js",
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "apiVersion": 2,
+  "name": "atys/service-cta",
+  "title": "Service CTA Button",
+  "category": "theme",
+  "icon": "megaphone",
+  "description": "Button linking to the CTA URL stored in meta.",
+  "textdomain": "at-your-service",
+  "editorScript": "file:./index.js",
+  "attributes": {
+    "rel": { "type": "string" },
+    "target": { "type": "string" }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  }
+}

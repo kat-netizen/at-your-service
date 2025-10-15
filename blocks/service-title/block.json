@@ -1,0 +1,20 @@
+{
+  "apiVersion": 2,
+  "name": "atys/service-title",
+  "title": "Service Title",
+  "category": "theme",
+  "icon": "heading",
+  "description": "Outputs the current page title.",
+  "textdomain": "at-your-service",
+  "editorScript": "file:./index.js",
+  "attributes": {
+    "level": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  }
+}

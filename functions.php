@@ -246,3 +246,62 @@ if ( ! function_exists( 'at_your_service_flush_rewrite_on_switch' ) ) :
     }
 endif;
 add_action( 'after_switch_theme', 'at_your_service_flush_rewrite_on_switch' );
+
+// Include custom fields and taxonomy for Services.
+require_once get_template_directory() . '/custom-fields.php';
+
+// Register theme dynamic blocks for services.
+add_action( 'init', function() {
+    $base = get_template_directory() . '/blocks';
+    $blocks = array(
+        'service-title' => 'atys_render_service_title_block',
+        'service-intro' => 'atys_render_service_intro_block',
+        'service-cta'   => 'atys_render_service_cta_block',
+    );
+    foreach ( $blocks as $dir => $cb ) {
+        $path = $base . '/' . $dir;
+        if ( file_exists( $path . '/block.json' ) ) {
+            if ( function_exists( 'register_block_type_from_metadata' ) ) {
+                register_block_type_from_metadata( $path, array( 'render_callback' => $cb ) );
+            } else {
+                register_block_type( $path, array( 'render_callback' => $cb ) );
+            }
+        }
+    }
+} );
+
+// Render: Service Title block.
+function atys_render_service_title_block( $attributes = array(), $content = '', $block = null ) {
+    if ( ! in_the_loop() && ! is_singular() ) { return ''; }
+    $title = get_the_title();
+    if ( '' === $title ) { return ''; }
+    $tag = isset( $attributes['level'] ) ? 'h' . max( 1, min( 6, (int) $attributes['level'] ) ) : 'h1';
+    return '<' . $tag . ' class="atys-service-title">' . esc_html( $title ) . '</' . $tag . '>';
+}
+
+// Render: Service Intro block (excerpt with fallback to trimmed content).
+function atys_render_service_intro_block( $attributes = array(), $content = '', $block = null ) {
+    if ( ! in_the_loop() && ! is_singular() ) { return ''; }
+    $post = get_post();
+    if ( ! $post ) { return ''; }
+    $excerpt = has_excerpt( $post ) ? get_the_excerpt( $post ) : '';
+    if ( '' === $excerpt ) {
+        $excerpt = wp_trim_words( wp_strip_all_tags( $post->post_content ), 40 );
+    }
+    if ( '' === $excerpt ) { return ''; }
+    return '<p class="atys-service-intro">' . esc_html( $excerpt ) . '</p>';
+}
+
+// Render: Service CTA block (uses meta _cta_text and _cta_url).
+function atys_render_service_cta_block( $attributes = array(), $content = '', $block = null ) {
+    if ( ! in_the_loop() && ! is_singular() ) { return ''; }
+    $post_id = get_the_ID();
+    $text = get_post_meta( $post_id, '_cta_text', true );
+    $url  = get_post_meta( $post_id, '_cta_url', true );
+    if ( ! $text || ! $url ) { return ''; }
+    $rel  = isset( $attributes['rel'] ) ? esc_attr( $attributes['rel'] ) : '';
+    $target = isset( $attributes['target'] ) ? esc_attr( $attributes['target'] ) : '';
+    $attr_rel = $rel ? ' rel="' . $rel . '"' : '';
+    $attr_target = $target ? ' target="' . $target . '"' : '';
+    return '<div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button atys-service-cta" href="' . esc_url( $url ) . '"' . $attr_rel . $attr_target . '>' . esc_html( $text ) . '</a></div></div>';
+}
